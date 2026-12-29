@@ -46,3 +46,9 @@ Pages → Deploy from a branch → `main` → `/ (root)`**.
 ## Licence
 
 MIT with Commons Clause. Copyright (c) 2026 Siddhant Neekhra. See [LICENSE.md](LICENSE.md).
+
+## What changed in 1.1
+
+**Pipe tables** (`| a | b |` with a `|---|---|` separator) and **task lists** (`- [ ]` / `- [x]`)
+now render, with the checkboxes disabled so the preview cannot be edited by accident. Ordinary
+headings, lists and bold are unchanged.

@@ -32,5 +32,28 @@ has('escaped script present', api.mdToHtml('<script>alert(1)</script>'), '&lt;sc
 eq('empty input', api.mdToHtml(''), '');
 eq('image alt text not treated as link', api.mdToHtml('no [brackets here').includes('<a '), false);
 
+
+// ---------- tables ----------
+const table = api.mdToHtml('| Name | Count |\n|------|-------|\n| cats | 3 |\n| dogs | 5 |');
+has('table opens', table, '<table>');
+has('table header cell', table, '<th>Name</th>');
+has('table header second', table, '<th>Count</th>');
+has('table body cell', table, '<td>cats</td>');
+has('table second row', table, '<td>dogs</td>');
+has('table closes', table, '</tbody></table>');
+eq('table does not leave pipes in a paragraph', table.includes('<p>| Name'), false);
+
+// ---------- task lists ----------
+const tasks = api.mdToHtml('- [ ] buy milk\n- [x] call the bank\n- plain item');
+has('task list opens', tasks, '<ul class="tasks">');
+has('unchecked task', tasks, '<input type="checkbox" disabled>');
+has('checked task', tasks, '<input type="checkbox" disabled checked>');
+has('task text kept', tasks, 'buy milk');
+has('plain bullet still works', tasks, '<li>plain item</li>');
+
+// ---------- regression: ordinary markdown unaffected ----------
+has('heading still works', api.mdToHtml('# Title'), '<h1>Title</h1>');
+has('bold still works', api.mdToHtml('a **bold** word'), '<strong>bold</strong>');
+
 console.log(fails ? `\n${fails} FAILURE(S)` : 'ALL MARKDOWN TESTS PASSED');
 process.exit(fails ? 1 : 0);

@@ -178,6 +178,38 @@
         continue;
       }
 
+      // task list: - [ ] or - [x]
+      var task = /^[-*+]\s+\[([ xX])\]\s+(.*)$/.exec(line);
+      if (task) {
+        closeParagraph();
+        if (!listStack.length || listStack[listStack.length - 1] !== 'ul') {
+          closeLists(); html.push('<ul class="tasks">'); listStack.push('ul');
+        }
+        var checked = task[1].toLowerCase() === 'x' ? ' checked' : '';
+        html.push('<li class="task"><input type="checkbox" disabled' + checked + '> ' + inline(task[2]) + '</li>');
+        continue;
+      }
+
+      // pipe table: a header row followed by a |---|---| separator
+      if (line.indexOf('|') !== -1 && i + 1 < lines.length &&
+          /^\s*\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)+\|?\s*$/.test(lines[i + 1])) {
+        closeParagraph(); closeLists();
+        function cells(row) {
+          var t = row.trim().replace(/^\|/, '').replace(/\|$/, '');
+          return t.split('|').map(function (c) { return inline(c.trim()); });
+        }
+        var head = cells(raw);
+        html.push('<table><thead><tr>' + head.map(function (c) { return '<th>' + c + '</th>'; }).join('') + '</tr></thead><tbody>');
+        var j = i + 2;
+        while (j < lines.length && lines[j].trim() !== '' && lines[j].indexOf('|') !== -1) {
+          html.push('<tr>' + cells(lines[j]).map(function (c) { return '<td>' + c + '</td>'; }).join('') + '</tr>');
+          j++;
+        }
+        html.push('</tbody></table>');
+        i = j - 1;
+        continue;
+      }
+
       var bullet = /^[-*+]\s+(.*)$/.exec(line);
       if (bullet) {
         closeParagraph();
